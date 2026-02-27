@@ -8,6 +8,8 @@ import { DataProvider } from "@/contexts/DataContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import DashboardLayout from "@/components/DashboardLayout";
 import Login from "@/pages/Login";
+import Index from "@/pages/Index";
+import Profile from "@/pages/Profile";
 import NotFound from "./pages/NotFound";
 
 // Customer pages
@@ -43,7 +45,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<Navigate to="/login" replace />} />
+              <Route path="/" element={<Index />} />
               <Route path="/login" element={<Login />} />
 
               {/* Customer Routes */}
@@ -54,6 +56,7 @@ const App = () => (
                 <Route path="/customer/swaps" element={<SwapHistory />} />
                 <Route path="/customer/billing" element={<CustomerBilling />} />
                 <Route path="/customer/notifications" element={<Notifications />} />
+                <Route path="/customer/profile" element={<Profile />} />
               </Route>
 
               {/* Station Owner Routes */}
@@ -63,6 +66,7 @@ const App = () => (
                 <Route path="/station/swaps" element={<StationSwapRequests />} />
                 <Route path="/station/customers" element={<StationCustomers />} />
                 <Route path="/station/billing" element={<StationBilling />} />
+                <Route path="/station/profile" element={<Profile />} />
               </Route>
 
               {/* Admin Routes */}
@@ -72,6 +76,7 @@ const App = () => (
                 <Route path="/admin/batteries" element={<AdminBatteries />} />
                 <Route path="/admin/analytics" element={<AdminAnalytics />} />
                 <Route path="/admin/security" element={<AdminSecurity />} />
+                <Route path="/admin/profile" element={<Profile />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
