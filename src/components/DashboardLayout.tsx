@@ -8,11 +8,12 @@ import {
 import { NavLink } from "@/components/NavLink";
 import {
   LayoutDashboard, Battery, ArrowLeftRight, CreditCard, Bell, Users, MapPin,
-  Shield, BarChart3, LogOut, Zap, Settings, AlertTriangle,
+  Shield, BarChart3, LogOut, Zap, Settings, AlertTriangle, UserCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useData } from "@/contexts/DataContext";
+import LiveIndicator from "@/components/LiveIndicator";
 
 const customerLinks = [
   { title: "Dashboard", url: "/customer", icon: LayoutDashboard },
@@ -88,9 +89,9 @@ function AppSidebarContent() {
         </SidebarGroup>
 
         {/* User + Logout */}
-        <div className="mt-auto p-4 border-t border-sidebar-border">
+        <div className="mt-auto p-4 border-t border-sidebar-border space-y-2">
           {!collapsed && (
-            <div className="mb-3">
+            <div className="mb-2">
               <p className="text-sm font-medium text-sidebar-primary-foreground truncate">{user?.name}</p>
               <p className="text-[11px] text-sidebar-foreground/50 truncate">{user?.email}</p>
             </div>
@@ -98,7 +99,19 @@ function AppSidebarContent() {
           <Button
             variant="ghost"
             size={collapsed ? "icon" : "sm"}
-            className="w-full text-sidebar-foreground/60 hover:text-destructive hover:bg-destructive/10"
+            className="w-full text-sidebar-foreground/60 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent justify-start"
+            onClick={() => {
+              const prefix = user?.role === "customer" ? "/customer" : user?.role === "station_owner" ? "/station" : "/admin";
+              navigate(`${prefix}/profile`);
+            }}
+          >
+            <UserCircle className="h-4 w-4 shrink-0" />
+            {!collapsed && <span className="ml-2">Profile</span>}
+          </Button>
+          <Button
+            variant="ghost"
+            size={collapsed ? "icon" : "sm"}
+            className="w-full text-sidebar-foreground/60 hover:text-destructive hover:bg-destructive/10 justify-start"
             onClick={() => { logout(); navigate("/login"); }}
           >
             <LogOut className="h-4 w-4 shrink-0" />
@@ -116,8 +129,9 @@ const DashboardLayout = () => {
       <div className="min-h-screen flex w-full">
         <AppSidebarContent />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 flex items-center border-b border-border bg-card/50 backdrop-blur-sm px-4 sticky top-0 z-10">
+          <header className="h-14 flex items-center justify-between border-b border-border bg-card/50 backdrop-blur-sm px-4 sticky top-0 z-10">
             <SidebarTrigger className="mr-4" />
+            <LiveIndicator />
           </header>
           <main className="flex-1 p-6 overflow-auto">
             <Outlet />
