@@ -7,12 +7,26 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
+# Dependencies
+node_modules/
+
+# Build output
 dist
 dist-ssr
+build/
+.cache/
+.vite/
+
+# Environment files
+.env
 *.local
 
-# Editor directories and files
+# Certificates / Secrets
+*.pem
+*.key
+*.crt
+
+# Editor files
 .vscode/*
 !.vscode/extensions.json
 .idea
