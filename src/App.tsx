@@ -1,91 +1,109 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
 import { AuthProvider } from "@/contexts/AuthContext";
 import { DataProvider } from "@/contexts/DataContext";
+
 import ProtectedRoute from "@/components/ProtectedRoute";
 import DashboardLayout from "@/components/DashboardLayout";
-import Login from "@/pages/Login";
-import Index from "@/pages/Index";
-import Profile from "@/pages/Profile";
-import NotFound from "./pages/NotFound";
 
-// Customer pages
+/* Homepage */
+import Index from "@/pages/Index";
+import "leaflet/dist/leaflet.css";
+
+/* Auth pages */
+import Login from "@/pages/Login";
+import Signup from "@/pages/Signup";
+import Profile from "@/pages/Profile";
+
+/* Customer pages */
 import CustomerDashboard from "@/pages/customer/CustomerDashboard";
 import MyBattery from "@/pages/customer/MyBattery";
+import LocationPage from "@/pages/customer/LocationPage";
 import NearbyStations from "@/pages/customer/NearbyStations";
+import StationRoute from "./pages/customer/StationRoute";
 import SwapHistory from "@/pages/customer/SwapHistory";
 import CustomerBilling from "@/pages/customer/CustomerBilling";
 import Notifications from "@/pages/customer/Notifications";
 
-// Station Owner pages
+/* Station pages */
 import StationDashboard from "@/pages/station/StationDashboard";
 import StationInventory from "@/pages/station/StationInventory";
 import StationSwapRequests from "@/pages/station/StationSwapRequests";
 import StationCustomers from "@/pages/station/StationCustomers";
 import StationBilling from "@/pages/station/StationBilling";
-
-// Admin pages
-import AdminDashboard from "@/pages/admin/AdminDashboard";
-import AdminStations from "@/pages/admin/AdminStations";
-import AdminBatteries from "@/pages/admin/AdminBatteries";
-import AdminAnalytics from "@/pages/admin/AdminAnalytics";
-import AdminSecurity from "@/pages/admin/AdminSecurity";
+import CustomerView from "@/pages/station/CustomerView";
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <DataProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <DataProvider>
           <BrowserRouter>
             <Routes>
+
+              {/* Homepage */}
               <Route path="/" element={<Index />} />
+
+              {/* Login / Signup */}
               <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
 
-              {/* Customer Routes */}
-              <Route element={<ProtectedRoute allowedRoles={["customer"]}><DashboardLayout /></ProtectedRoute>}>
-                <Route path="/customer" element={<CustomerDashboard />} />
-                <Route path="/customer/battery" element={<MyBattery />} />
-                <Route path="/customer/stations" element={<NearbyStations />} />
-                <Route path="/customer/swaps" element={<SwapHistory />} />
-                <Route path="/customer/billing" element={<CustomerBilling />} />
-                <Route path="/customer/notifications" element={<Notifications />} />
-                <Route path="/customer/profile" element={<Profile />} />
+              {/* ================= CUSTOMER ================= */}
+
+              <Route element={<ProtectedRoute allowedRoles={["customer"]} />}>
+
+                <Route path="/customer" element={<DashboardLayout />}>
+
+                  <Route index element={<CustomerDashboard />} />
+                  <Route path="battery" element={<MyBattery />} />
+                  <Route path="stations" element={<NearbyStations />} />
+
+                  {/* 🔥 FIXED (removed /customer/) */}
+                  <Route path="route" element={<StationRoute />} />
+
+                  <Route path="swaps" element={<SwapHistory />} />
+                  <Route path="billing" element={<CustomerBilling />} />
+                  <Route path="notifications" element={<Notifications />} />
+                  <Route path="profile" element={<Profile />} />
+
+                  {/* 🔥 FIXED LOCATION ROUTE */}
+                  <Route path="location" element={<LocationPage />} />
+
+                </Route>
+
               </Route>
 
-              {/* Station Owner Routes */}
-              <Route element={<ProtectedRoute allowedRoles={["station_owner"]}><DashboardLayout /></ProtectedRoute>}>
-                <Route path="/station" element={<StationDashboard />} />
-                <Route path="/station/inventory" element={<StationInventory />} />
-                <Route path="/station/swaps" element={<StationSwapRequests />} />
-                <Route path="/station/customers" element={<StationCustomers />} />
-                <Route path="/station/billing" element={<StationBilling />} />
-                <Route path="/station/profile" element={<Profile />} />
+              {/* ================= STATION OWNER ================= */}
+
+              <Route element={<ProtectedRoute allowedRoles={["station_owner"]} />}>
+
+                <Route path="/station" element={<DashboardLayout />}>
+
+                  <Route index element={<StationDashboard />} />
+                  <Route path="inventory" element={<StationInventory />} />
+                  <Route path="swaps" element={<StationSwapRequests />} />
+                  <Route path="customers" element={<StationCustomers />} />
+                  <Route path="billing" element={<StationBilling />} />
+                  <Route path="profile" element={<Profile />} />
+
+                  <Route path="customer-view/:uid" element={<CustomerView />} />
+
+                </Route>
+
               </Route>
 
-              {/* Admin Routes */}
-              <Route element={<ProtectedRoute allowedRoles={["admin"]}><DashboardLayout /></ProtectedRoute>}>
-                <Route path="/admin" element={<AdminDashboard />} />
-                <Route path="/admin/stations" element={<AdminStations />} />
-                <Route path="/admin/batteries" element={<AdminBatteries />} />
-                <Route path="/admin/analytics" element={<AdminAnalytics />} />
-                <Route path="/admin/security" element={<AdminSecurity />} />
-                <Route path="/admin/profile" element={<Profile />} />
-              </Route>
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/" />} />
 
-              <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
-        </TooltipProvider>
-      </DataProvider>
-    </AuthProvider>
-  </QueryClientProvider>
-);
+        </DataProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
 
 export default App;

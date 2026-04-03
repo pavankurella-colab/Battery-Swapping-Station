@@ -1,38 +1,109 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from "react";
-import { AppUser, UserRole, mockUsers } from "@/lib/mockData";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { onAuthStateChanged, signOut, User } from "firebase/auth";
+import { doc, getDoc, setDoc } from "firebase/firestore";
+import { auth, db } from "../firebase";
+
+type UserRole = "customer" | "station_owner" | null;
 
 interface AuthContextType {
-  user: AppUser | null;
-  login: (email: string, password: string) => boolean;
-  logout: () => void;
+  user: User | null;
+  role: UserRole;
+  loading: boolean;
   isAuthenticated: boolean;
+  logout: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | null>(null);
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const useAuth = () => {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
-  return ctx;
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used inside AuthProvider");
+  }
+
+  return context;
 };
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<AppUser | null>(null);
+export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
-  const login = useCallback((email: string, _password: string) => {
-    const found = mockUsers.find((u) => u.email === email);
-    if (found) {
-      setUser(found);
-      return true;
-    }
-    return false;
+  const [user, setUser] = useState<User | null>(null);
+  const [role, setRole] = useState<UserRole>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+
+      setLoading(true);
+
+      if (firebaseUser) {
+
+        setUser(firebaseUser);
+
+        try {
+          const docRef = doc(db, "users", firebaseUser.uid);
+          const docSnap = await getDoc(docRef);
+
+          if (docSnap.exists()) {
+
+            const userData = docSnap.data();
+            setRole(userData.role || "customer");
+
+          } else {
+            // ✅ FIRST TIME USER → CREATE DOCUMENT
+            await setDoc(docRef, {
+              role: "customer",
+              createdAt: new Date()
+            });
+
+            setRole("customer");
+          }
+
+        } catch (error) {
+
+          console.error("Error fetching role:", error);
+
+          // ✅ FALLBACK (prevents crash)
+          setRole("customer");
+
+        }
+
+      } else {
+
+        setUser(null);
+        setRole(null);
+
+      }
+
+      setLoading(false);
+
+    });
+
+    return () => unsubscribe();
+
   }, []);
 
-  const logout = useCallback(() => setUser(null), []);
+  const logout = async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user }}>
-      {children}
+    <AuthContext.Provider
+      value={{
+        user,
+        role,
+        loading,
+        isAuthenticated: !!user,
+        logout
+      }}
+    >
+      {!loading && children}
     </AuthContext.Provider>
   );
+
 };

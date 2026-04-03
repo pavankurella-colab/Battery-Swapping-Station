@@ -1,20 +1,26 @@
-import React from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { UserRole } from "@/lib/mockData";
 
-interface ProtectedRouteProps {
-  children: React.ReactNode;
-  allowedRoles: UserRole[];
-}
+const ProtectedRoute = ({ allowedRoles }: { allowedRoles: string[] }) => {
 
-const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
-  const { user, isAuthenticated } = useAuth();
+  const { user, role, loading } = useAuth();
 
-  if (!isAuthenticated || !user) return <Navigate to="/login" replace />;
-  if (!allowedRoles.includes(user.role)) return <Navigate to="/login" replace />;
+  /* Wait until auth finishes loading */
+  if (loading) {
+    return <div className="p-10 text-center">Loading...</div>;
+  }
 
-  return <>{children}</>;
+  /* If not logged in */
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  /* If role not allowed */
+  if (role && !allowedRoles.includes(role)) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
 };
 
 export default ProtectedRoute;
